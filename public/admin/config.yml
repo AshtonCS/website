@@ -4,7 +4,7 @@
 
 backend:
   name: github
-  repo: YOUR-GITHUB-USERNAME/YOUR-REPO-NAME
+  repo: ashtoncs/website
   branch: main
   commit_messages:
     create: "new {{collection}}: {{slug}}"
@@ -13,8 +13,8 @@ backend:
     uploadMedia: "upload {{path}}"
     deleteMedia: "delete {{path}}"
 
-site_url: https://ash-cs.netlify.app
-display_url: https://ash-cs.netlify.app
+site_url: https://website-8vw4.netlify.app
+display_url: https://website-8vw4.netlify.app
 
 # Shared uploads (e.g. your self-portrait). Post and project images are stored
 # next to the posts instead, so the site can resize them automatically.
