@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import HiddenDoodle from '../components/HiddenDoodle.astro';
+---
+
+<Base page="guestbook" title="Guestbook" description="Leave a note. No names, no logins.">
+  <div class="page-head">
+    <h1 class="page-title"><mark>Guestbook</mark></h1>
+    <p>Leave a note. No names and no logins, just your message.</p>
+  </div>
+
+  <div class="guestbook">
+    <!-- Netlify picks this form up automatically when the site is deployed. -->
+    <form
+      class="gb-form"
+      name="guestbook"
+      method="POST"
+      action="/guestbook/?thanks"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      data-gb-form
+    >
+      <input type="hidden" name="form-name" value="guestbook" />
+      <p class="honey">
+        <label>Don't fill this in if you're a human: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+      </p>
+      <label for="gb-message">Your note</label>
+      <textarea class="field" id="gb-message" name="message" maxlength="280" required placeholder="Write your note here."></textarea>
+      <div class="gb-form__foot">
+        <span class="soft small" data-gb-chars>280 characters left</span>
+        <button class="btn" type="submit">Pin it up</button>
+      </div>
+      <p class="gb-status hand" data-gb-status role="status"></p>
+    </form>
+
+    <section aria-labelledby="gb-notes-title" style="position: relative">
+      <h2 class="section-title" id="gb-notes-title">Notes so far</h2>
+      <ul class="gb-notes" data-gb-notes></ul>
+      <p class="gb-empty" data-gb-empty>Loading notes…</p>
+      <HiddenDoodle name="star" class="egg-gb" note="A gold star for signing." />
+    </section>
+  </div>
+
+  <script>
+    const form = document.querySelector<HTMLFormElement>('[data-gb-form]')!;
+    const list = document.querySelector<HTMLUListElement>('[data-gb-notes]')!;
+    const empty = document.querySelector<HTMLElement>('[data-gb-empty]')!;
+    const status = document.querySelector<HTMLElement>('[data-gb-status]')!;
+    const chars = document.querySelector<HTMLElement>('[data-gb-chars]')!;
+    const textarea = form.querySelector('textarea')!;
+
+    if (location.search.includes('thanks')) status.textContent = 'Thanks! Your note is pinned up.';
+
+    const fmt = (iso: string) => iso.slice(0, 10);
+
+    function addNote(message: string, date: string, prepend = false) {
+      const li = document.createElement('li');
+      li.className = 'gb-note';
+      const p = document.createElement('p');
+      p.textContent = message;
+      const t = document.createElement('time');
+      t.dateTime = date;
+      t.textContent = fmt(date);
+      li.append(p, t);
+      prepend ? list.prepend(li) : list.append(li);
+      empty.hidden = true;
+    }
+
+    fetch('/api/guestbook')
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data: { messages: { message: string; date: string }[] }) => {
+        if (!data.messages.length) {
+          empty.textContent = 'No notes yet. You could be the first.';
+          return;
+        }
+        data.messages.forEach((m) => addNote(m.message, m.date));
+      })
+      .catch(() => {
+        empty.textContent = "Notes can't load right now. They only appear on the live site, not when previewing locally.";
+      });
+
+    textarea.addEventListener('input', () => {
+      chars.textContent = `${280 - textarea.value.length} characters left`;
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = textarea.value.trim();
+      if (!message) return;
+      status.textContent = 'Sending…';
+      try {
+        const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body,
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        addNote(message, new Date().toISOString(), true);
+        form.reset();
+        chars.textContent = '280 characters left';
+        status.textContent = 'Thanks! Your note is pinned up.';
+      } catch {
+        status.textContent = "That didn't send. Please try again in a moment.";
+      }
+    });
+  </script>
+</Base>

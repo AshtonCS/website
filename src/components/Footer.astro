@@ -1,0 +1,22 @@
+---
+import Divider from './Divider.astro';
+import Doodle from './Doodle.astro';
+import HiddenDoodle from './HiddenDoodle.astro';
+import site from '../data/site.json';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-foot wrap">
+  <Divider variant={2} />
+  <div class="site-foot__row">
+    <p class="site-foot__sign">
+      {site.name}, {year}. <span class="hand">Thanks for visiting.</span>
+    </p>
+    <ul class="icon-links">
+      <li><a href={site.linkedin} rel="me"><Doodle name="linkedin" /> LinkedIn</a></li>
+      <li><a href={site.github} rel="me"><Doodle name="github" /> GitHub</a></li>
+      <li><a href="/rss.xml"><Doodle name="rss" /> RSS</a></li>
+    </ul>
+  </div>
+  <HiddenDoodle name="snail" class="egg-foot" note="A snail, taking its time." />
+</footer>

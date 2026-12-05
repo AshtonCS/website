@@ -1,0 +1,18 @@
+---
+/**
+ * An easter egg: a doodle that's invisible until you hover over it, tap it,
+ * or type "doodle" anywhere on the site.
+ */
+import Doodle from './Doodle.astro';
+
+interface Props {
+  name: 'cat' | 'snail' | 'ghost' | 'qubit' | 'star';
+  class?: string;
+  note: string;
+}
+const { name, class: className, note } = Astro.props;
+---
+
+<span class:list={['hidden-doodle', className]} tabindex="0" role="img" aria-label={`a hidden doodle: ${note}`} title={note}>
+  <Doodle name={name} />
+</span>

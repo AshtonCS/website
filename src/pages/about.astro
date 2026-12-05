@@ -1,0 +1,105 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Doodle from '../components/Doodle.astro';
+import Divider from '../components/Divider.astro';
+import HiddenDoodle from '../components/HiddenDoodle.astro';
+import site from '../data/site.json';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order || b.data.year.localeCompare(a.data.year),
+);
+const rendered = await Promise.all(projects.map(async (p) => ({ p, Content: (await render(p)).Content })));
+---
+
+<Base page="about" title="About">
+  <div class="page-head">
+    <h1 class="page-title"><mark>About</mark></h1>
+  </div>
+
+  <div class="about-grid">
+    <figure class="portrait">
+      <img src={site.portrait} alt="A doodle of Ash" width="400" height="400" />
+      <figcaption class="hand">(Placeholder portrait. Real doodle coming soon.)</figcaption>
+    </figure>
+
+    <div>
+      <p class="intro">{site.intro}</p>
+      <dl class="fragments">
+        {
+          site.fragments.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.text}</dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt>Elsewhere</dt>
+          <dd>
+            <ul class="icon-links">
+              <li><a href={site.linkedin} rel="me"><Doodle name="linkedin" /> LinkedIn</a></li>
+              <li><a href={site.github} rel="me"><Doodle name="github" /> GitHub</a></li>
+            </ul>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <Divider variant={1} />
+
+  <section class="projects-section" aria-labelledby="projects-title">
+    <div class="projects-head">
+      <h2 class="section-title" id="projects-title">Things I've made</h2>
+      <span class="annot"><span class="hand">Click one to read more</span><Doodle name="arrow-curl" /></span>
+    </div>
+    <HiddenDoodle name="cat" class="egg-about" note="A cat, keeping an eye on things." />
+
+    <ul class="projects">
+      {
+        rendered.map(({ p, Content }, i) => (
+          <li>
+            <button type="button" class:list={['project-card', `corner-${i % 4}`]} popovertarget={`project-${p.id}`}>
+              {p.data.image ? (
+                <Image src={p.data.image} alt="" width={720} />
+              ) : (
+                <span />
+              )}
+              <span class="project-card__body">
+                <span class="project-card__meta">
+                  <span>{p.data.year}</span>
+                  <span>Read more ↗</span>
+                </span>
+                <strong class="project-card__title"><span>{p.data.title}</span></strong>
+                <span>{p.data.summary}</span>
+              </span>
+            </button>
+
+            <div id={`project-${p.id}`} popover class="lightbox">
+              <button type="button" class="lightbox-close" popovertarget={`project-${p.id}`} popovertargetaction="hide">
+                Close ×
+              </button>
+              {p.data.image && <Image class="lightbox__img" src={p.data.image} alt="" width={1200} loading="lazy" />}
+              <div class="lightbox__body">
+                <span class="soft small">{p.data.year}</span>
+                <h2>{p.data.title}</h2>
+                <div class="prose">
+                  <Content />
+                </div>
+                {p.data.links.length > 0 && (
+                  <ul class="lightbox__links">
+                    {p.data.links.map((l) => (
+                      <li><a href={l.url}>{l.label} ↗</a></li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>

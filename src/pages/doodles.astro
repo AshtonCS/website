@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Doodle from '../components/Doodle.astro';
+import HiddenDoodle from '../components/HiddenDoodle.astro';
+import { getPosts, formatDate } from '../lib/site';
+
+const doodles = (await getPosts()).filter((p) => p.data.type === 'doodle' && (p.data.cover || p.data.gallery[0]));
+---
+
+<Base page="doodles" title="Doodles" description="Doodles and sketches.">
+  <div class="page-head">
+    <h1 class="page-title"><mark>Doodles</mark></h1>
+    <p>Mostly drawn in the margins of other things. You can also <a href="/posts/?type=doodle">see them as a list</a>.</p>
+  </div>
+
+  <div class="doodles-wrap">
+    {
+      doodles.length === 0 ? (
+        <p class="feed-empty"><Doodle name="ghost" /> No doodles yet.</p>
+      ) : (
+        <ul class="doodle-grid">
+          {doodles.map((p, i) => (
+            <li>
+              <a href={`/posts/${p.id}/`}>
+                <Image
+                  class={`corner-${i % 4}`}
+                  src={(p.data.cover ?? p.data.gallery[0].image)!}
+                  alt={p.data.gallery[0]?.alt || p.data.title}
+                  width={520}
+                />
+                <span>{p.data.title}</span>
+                <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <HiddenDoodle name="qubit" class="egg-doodles" note="A qubit, both here and not." />
+  </div>
+</Base>

@@ -1,0 +1,180 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Doodle from '../../components/Doodle.astro';
+import TypeLabel from '../../components/TypeLabel.astro';
+import HiddenDoodle from '../../components/HiddenDoodle.astro';
+import { getPosts, postTypes, formatDate } from '../../lib/site';
+
+const PAGE_SIZE = 8;
+const posts = await getPosts();
+const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort((a, b) => a.localeCompare(b));
+const thumbOf = (p: (typeof posts)[number]) => p.data.cover ?? p.data.gallery[0]?.image;
+---
+
+<Base page="posts" title="Posts" description="Updates, notes, doodles, reviews and recommendations.">
+  <div class="page-head">
+    <h1 class="page-title"><mark>Posts</mark></h1>
+    <p>Updates, notes, doodles, reviews and recommendations.</p>
+  </div>
+
+  <form class="feed-controls" data-controls hidden role="search" aria-label="Search and filter posts">
+    <HiddenDoodle name="star" class="egg-posts" note="A star for finding this." />
+    <div class="search">
+      <label class="visually-hidden" for="q">Search post titles</label>
+      <Doodle name="search" />
+      <input class="field" id="q" name="q" type="search" placeholder="Search titles…" autocomplete="off" />
+    </div>
+
+    <fieldset class="chips">
+      <legend>Type:</legend>
+      <label class="chip"><input type="radio" name="type" value="all" checked /><span>All</span></label>
+      {
+        postTypes.map((t) => (
+          <label class="chip" data-type={t.key}>
+            <input type="radio" name="type" value={t.key} />
+            <span>{t.label}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+
+    <div class="feed-controls__row">
+      {
+        allTags.length > 0 && (
+          <label>
+            Tag
+            <select class="field" name="tag">
+              <option value="">Any</option>
+              {allTags.map((t) => (
+                <option value={t}>#{t}</option>
+              ))}
+            </select>
+          </label>
+        )
+      }
+      <label>
+        Sort
+        <select class="field" name="sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </label>
+      <p class="feed-count" data-count aria-live="polite"></p>
+    </div>
+  </form>
+
+  {
+    posts.length === 0 ? (
+      <p class="feed-empty">
+        <Doodle name="ghost" /> Nothing posted yet.
+      </p>
+    ) : (
+      <ol class="feed" data-feed>
+        {posts.map((p, i) => {
+          const thumb = thumbOf(p);
+          return (
+            <li
+              class="feed-row"
+              data-post
+              data-title={p.data.title.toLowerCase()}
+              data-type={p.data.type}
+              data-tags={p.data.tags.join('|')}
+              data-date={p.data.date.toISOString()}
+            >
+              <div class="feed-row__meta">
+                <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+                <TypeLabel type={p.data.type} />
+              </div>
+              <h2 class="feed-row__title">
+                <a href={`/posts/${p.id}/`}>{p.data.title}</a>
+              </h2>
+              {p.data.tags.length > 0 && (
+                <ul class="tags">
+                  {p.data.tags.map((t) => (
+                    <li><a href={`/posts/?tag=${encodeURIComponent(t)}`}>#{t}</a></li>
+                  ))}
+                </ul>
+              )}
+              {thumb && <Image class:list={['feed-row__thumb', `corner-${i % 4}`]} src={thumb} alt="" width={160} />}
+            </li>
+          );
+        })}
+      </ol>
+    )
+  }
+
+  <p class="feed-empty" data-empty hidden>
+    <Doodle name="snail" /> No posts match that search.
+  </p>
+  <div class="feed-more">
+    <button type="button" class="btn btn--plain" data-more hidden>Load more</button>
+  </div>
+
+  <script define:vars={{ PAGE_SIZE }}>
+    // Search (titles), filter (type, tag), sort and "load more", all in the browser.
+    // Without JavaScript, every post is simply listed.
+    const form = document.querySelector('[data-controls]');
+    const feed = document.querySelector('[data-feed]');
+    if (form && feed) {
+      const rows = [...feed.querySelectorAll('[data-post]')];
+      const more = document.querySelector('[data-more]');
+      const empty = document.querySelector('[data-empty]');
+      const count = document.querySelector('[data-count]');
+      let limit = PAGE_SIZE;
+      form.hidden = false;
+
+      // read filters from the address bar, e.g. /posts/?type=doodle&tag=cats
+      const params = new URLSearchParams(location.search);
+      if (params.get('q')) form.q.value = params.get('q');
+      if (params.get('type')) {
+        const radio = form.querySelector(`input[name="type"][value="${CSS.escape(params.get('type'))}"]`);
+        if (radio) radio.checked = true;
+      }
+      if (params.get('tag') && form.tag) form.tag.value = params.get('tag');
+      if (params.get('sort') === 'oldest') form.sort.value = 'oldest';
+
+      function apply() {
+        const q = form.q.value.trim().toLowerCase();
+        const type = form.querySelector('input[name="type"]:checked').value;
+        const tag = form.tag ? form.tag.value : '';
+        const sort = form.sort.value;
+
+        const matches = rows
+          .filter((r) =>
+            (!q || r.dataset.title.includes(q)) &&
+            (type === 'all' || r.dataset.type === type) &&
+            (!tag || r.dataset.tags.split('|').includes(tag)))
+          .sort((a, b) => sort === 'oldest'
+            ? a.dataset.date.localeCompare(b.dataset.date)
+            : b.dataset.date.localeCompare(a.dataset.date));
+
+        rows.forEach((r) => (r.hidden = true));
+        matches.forEach((r, i) => {
+          feed.appendChild(r);
+          r.hidden = i >= limit;
+        });
+
+        const shown = Math.min(limit, matches.length);
+        const left = matches.length - shown;
+        count.textContent = `Showing ${shown} of ${matches.length}`;
+        more.hidden = left <= 0;
+        more.textContent = `Load more (${left} left)`;
+        empty.hidden = matches.length > 0;
+
+        const next = new URLSearchParams();
+        if (q) next.set('q', q);
+        if (type !== 'all') next.set('type', type);
+        if (tag) next.set('tag', tag);
+        if (sort === 'oldest') next.set('sort', 'oldest');
+        const qs = next.toString();
+        history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+      }
+
+      form.addEventListener('input', () => { limit = PAGE_SIZE; apply(); });
+      form.addEventListener('submit', (e) => e.preventDefault());
+      more.addEventListener('click', () => { limit += PAGE_SIZE; apply(); });
+      apply();
+    }
+  </script>
+</Base>

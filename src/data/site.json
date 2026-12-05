@@ -1,0 +1,15 @@
+{
+  "name": "Ash C.S.",
+  "tagline": "Congratulations. You found my website.",
+  "prize": "Your prize is this button:",
+  "intro": "I'm a computer scientist interested in quantum computing and innovation practices. Here, I post updates, notes, doodles, reviews and recommendations.",
+  "portrait": "/doodles/me.svg",
+  "fragments": [
+    { "label": "Currently", "text": "Recently graduated and working out what comes next." },
+    { "label": "Into", "text": "Quantum computing, how new ideas get made, films and doodling." },
+    { "label": "Thinking about", "text": "What AI means for the work I trained to do." },
+    { "label": "Bad at", "text": "Ending things. Emails, conversations, this list" }
+  ],
+  "linkedin": "https://www.linkedin.com/in/your-handle",
+  "github": "https://github.com/your-handle"
+}

@@ -1,0 +1,129 @@
+# Settings for the /admin editor (Sveltia CMS).
+# Before it works online, replace the repo line below with your own GitHub
+# repo (see README.md, step 3).
+
+backend:
+  name: github
+  repo: YOUR-GITHUB-USERNAME/YOUR-REPO-NAME
+  branch: main
+  commit_messages:
+    create: "new {{collection}}: {{slug}}"
+    update: "edit {{collection}}: {{slug}}"
+    delete: "delete {{collection}}: {{slug}}"
+    uploadMedia: "upload {{path}}"
+    deleteMedia: "delete {{path}}"
+
+site_url: https://ash-cs.netlify.app
+display_url: https://ash-cs.netlify.app
+
+# Shared uploads (e.g. your self-portrait). Post and project images are stored
+# next to the posts instead, so the site can resize them automatically.
+media_folder: public/uploads
+public_folder: /uploads
+
+# Shrinks big phone photos when you upload them.
+media_libraries:
+  default:
+    config:
+      max_file_size: 15000000
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2400
+          height: 2400
+
+collections:
+  - name: posts
+    label: Posts
+    label_singular: Post
+    description: Blogs, doodles, notes and links. Each one is a file in src/content/posts.
+    folder: src/content/posts
+    media_folder: images
+    public_folder: ./images
+    create: true
+    slug: "{{slug}}"
+    summary: "{{date}} · {{type}} · {{title}}"
+    sortable_fields: [date, title, type]
+    view_filters:
+      - { label: Blogs, field: type, pattern: blog }
+      - { label: Doodles, field: type, pattern: doodle }
+      - { label: Notes, field: type, pattern: note }
+      - { label: Links, field: type, pattern: link }
+      - { label: Drafts, field: draft, pattern: true }
+    fields:
+      - { label: Title, name: title, widget: string }
+      - label: Type
+        name: type
+        widget: select
+        default: blog
+        options:
+          - { label: Blog, value: blog }
+          - { label: Doodle, value: doodle }
+          - { label: Note, value: note }
+          - { label: Link, value: link }
+      - { label: Date, name: date, widget: datetime, format: "YYYY-MM-DD", time_format: false, picker_utc: true }
+      - { label: Tags, name: tags, widget: list, required: false, hint: "Short words, e.g. quantum, cats, films" }
+      - { label: Excerpt, name: excerpt, widget: text, required: false, hint: "One line shown in the RSS feed. Optional." }
+      - { label: Main image, name: cover, widget: image, required: false, hint: "For doodles, this is the doodle. Click it on the site to see it full size." }
+      - label: Gallery
+        name: gallery
+        widget: list
+        required: false
+        hint: "Extra images, shown as a grid under the post."
+        fields:
+          - { label: Image, name: image, widget: image }
+          - { label: Description, name: alt, widget: string, required: false, hint: "Describe the image for people who can't see it." }
+      - { label: Video link, name: video, widget: string, required: false, hint: "A YouTube or Vimeo link. Optional." }
+      - { label: Link, name: link, widget: string, required: false, hint: "For link posts: the page you're recommending." }
+      - { label: Draft, name: draft, widget: boolean, default: false, hint: "Drafts don't appear on the live site." }
+      - { label: Body, name: body, widget: markdown, required: false }
+
+  - name: projects
+    label: Projects
+    label_singular: Project
+    description: The projects on your about page.
+    folder: src/content/projects
+    media_folder: images
+    public_folder: ./images
+    create: true
+    slug: "{{slug}}"
+    summary: "{{order}} · {{title}} ({{year}})"
+    sortable_fields: [order, title, year]
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Year, name: year, widget: string }
+      - { label: Summary, name: summary, widget: text, hint: "One or two sentences for the card." }
+      - { label: Order, name: order, widget: number, value_type: int, default: 1, hint: "1 shows first." }
+      - { label: Image, name: image, widget: image, required: false }
+      - label: Links
+        name: links
+        widget: list
+        required: false
+        fields:
+          - { label: Label, name: label, widget: string }
+          - { label: URL, name: url, widget: string }
+      - { label: Description, name: body, widget: markdown, hint: "Shown when someone opens the project." }
+
+  - name: settings
+    label: Site settings
+    editor:
+      preview: false
+    files:
+      - name: site
+        label: About & landing text
+        file: src/data/site.json
+        fields:
+          - { label: Name, name: name, widget: string }
+          - { label: Landing headline, name: tagline, widget: string, hint: "Split into two lines at the first full stop." }
+          - { label: Line above the button, name: prize, widget: string }
+          - { label: Intro (about page), name: intro, widget: text }
+          - { label: Self-portrait doodle, name: portrait, widget: image }
+          - label: Bio fragments
+            name: fragments
+            widget: list
+            fields:
+              - { label: Label, name: label, widget: string, hint: "e.g. currently, into, bad at" }
+              - { label: Text, name: text, widget: string }
+          - { label: LinkedIn URL, name: linkedin, widget: string }
+          - { label: GitHub URL, name: github, widget: string }

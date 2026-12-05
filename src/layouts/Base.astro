@@ -1,0 +1,66 @@
+---
+import '@fontsource/courier-prime/400.css';
+import '@fontsource/courier-prime/400-italic.css';
+import '@fontsource/courier-prime/700.css';
+import '@fontsource/shantell-sans/500.css';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import site from '../data/site.json';
+import type { PageKey } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  page: PageKey;
+  /** The landing page skips the nav and footer. */
+  bare?: boolean;
+}
+
+const { title, description = site.intro, page, bare = false } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+const sourceNote = '<!-- Hello, source reader. There are doodles hiding on this site. Try typing "doodle" anywhere. -->';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FBF6EA" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} · posts`} href="/rss.xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <Fragment set:html={sourceNote} />
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#main">Skip to content</a>
+    {!bare && <Nav current={page} />}
+    <main id="main" class:list={[!bare && 'wrap']}>
+      <slot />
+    </main>
+    {!bare && <Footer />}
+    <p class="egg-toast" role="status" hidden>You found the hidden doodles.</p>
+    <script>
+      // Easter egg: type "doodle" anywhere to reveal every hidden doodle.
+      const code = 'doodle';
+      let typed = '';
+      const toast = document.querySelector<HTMLElement>('.egg-toast');
+      document.addEventListener('keydown', (e) => {
+        const t = e.target as HTMLElement;
+        if (t.closest('input, textarea, select, [contenteditable]')) return;
+        typed = (typed + e.key.toLowerCase()).slice(-code.length);
+        if (typed === code) {
+          const on = document.documentElement.classList.toggle('doodles-found');
+          if (toast) {
+            toast.hidden = !on;
+            if (on) setTimeout(() => (toast.hidden = true), 4000);
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

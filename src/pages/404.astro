@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Doodle from '../components/Doodle.astro';
+import HiddenDoodle from '../components/HiddenDoodle.astro';
+---
+
+<Base page="lost" title="Not found">
+  <div class="lost">
+    <div class="lost__ghost"><Doodle name="ghost" label="A small ghost" /></div>
+    <h1 class="page-title"><mark>404</mark></h1>
+    <p>This page doesn't exist.<br />It was in a superposition until you observed it.</p>
+    <ul>
+      <li><a href="/">Back to the start</a></li>
+      <li><a href="/posts/">Read posts</a></li>
+      <li><a href="/doodles/">See doodles</a></li>
+    </ul>
+    <HiddenDoodle name="qubit" class="egg-lost" note="The qubit that collapsed this page." />
+  </div>
+</Base>

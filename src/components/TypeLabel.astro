@@ -1,0 +1,22 @@
+---
+import { postTypes, type PostType } from '../lib/site';
+
+interface Props {
+  type: PostType;
+  link?: boolean;
+}
+const { type, link = true } = Astro.props;
+const label = postTypes.find((t) => t.key === type)?.label ?? type;
+---
+
+{
+  link ? (
+    <a class="type-label" data-type={type} href={`/posts/?type=${type}`}>
+      {label}
+    </a>
+  ) : (
+    <span class="type-label" data-type={type}>
+      {label}
+    </span>
+  )
+}

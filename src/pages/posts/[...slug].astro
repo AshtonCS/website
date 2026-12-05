@@ -1,0 +1,124 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Doodle from '../../components/Doodle.astro';
+import TypeLabel from '../../components/TypeLabel.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { getPosts, formatDate, embedUrl, hostOf, type Post } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    // posts are newest-first, so the next entry in the list is the older one
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const video = embedUrl(d.video);
+---
+
+<Base page="posts" title={d.title} description={d.excerpt ?? `A ${d.type} post.`}>
+  <article class="post">
+    <a class="post-back" href="/posts/"><Doodle name="arrow-back" /> All posts</a>
+
+    <header class="post-head">
+      <div class="post-head__meta">
+        <TypeLabel type={d.type} />
+        <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+      </div>
+      <h1 class="post-title">{d.title}</h1>
+      {
+        d.tags.length > 0 && (
+          <ul class="tags">
+            {d.tags.map((t) => (
+              <li><a href={`/posts/?tag=${encodeURIComponent(t)}`}>#{t}</a></li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    {
+      d.cover && (
+        <div class="post-cover">
+          <Lightbox id="img-cover" image={d.cover} alt={d.title} thumbWidth={1100} class="corner-1" />
+        </div>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      d.type === 'link' && d.link && (
+        <p class="link-card">
+          <span class="soft">Visit:</span>
+          <a href={d.link}>
+            {hostOf(d.link)} <Doodle name="arrow-right" />
+          </a>
+        </p>
+      )
+    }
+
+    {
+      video && (
+        <div class="video">
+          <iframe
+            src={video}
+            title={`Video: ${d.title}`}
+            loading="lazy"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          />
+        </div>
+      )
+    }
+
+    {
+      d.gallery.length > 0 && (
+        <ul class="gallery" aria-label="Gallery">
+          {d.gallery.map((g, i) => (
+            <li>
+              <Lightbox id={`img-${i}`} image={g.image} alt={g.alt} thumbWidth={520} class={`corner-${i % 4}`} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      (newer || older) && (
+        <nav class="post-nav" aria-label="More posts">
+          <div>
+            {older && (
+              <a href={`/posts/${older.id}/`}>
+                <span>← Older</span>
+                <strong>{older.data.title}</strong>
+              </a>
+            )}
+          </div>
+          <div class="next">
+            {newer && (
+              <a href={`/posts/${newer.id}/`}>
+                <span>Newer →</span>
+                <strong>{newer.data.title}</strong>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
+  </article>
+</Base>

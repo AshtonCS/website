@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Doodle from '../components/Doodle.astro';
+import HiddenDoodle from '../components/HiddenDoodle.astro';
+import site from '../data/site.json';
+import { pages, getPosts } from '../lib/site';
+
+const posts = await getPosts();
+const [firstLine, ...rest] = site.tagline.split('. ');
+const secondLine = rest.join('. ');
+---
+
+<Base page="landing" bare>
+  <div class="landing wrap">
+    <div class="landing__top">
+      <strong>{site.name}</strong>
+    </div>
+
+    <div class="landing__main">
+      <h1>
+        {secondLine ? (
+          <>
+            {firstLine}.<br />
+            <mark>{secondLine}</mark>
+          </>
+        ) : (
+          site.tagline
+        )}
+      </h1>
+      <p class="landing__prize">{site.prize}</p>
+      <div class="landing__cta">
+        <a class="btn" href="/posts/">
+          Read the latest posts {posts.length > 0 && <span class="soft small">({posts.length})</span>}
+          <Doodle name="arrow-right" />
+        </a>
+        <span class="annot">
+          <Doodle name="arrow-curl" />
+          <span class="hand">Start here</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="landing__bottom">
+      <nav aria-label="Main">
+        <ul>
+          {pages.map((p) => <li><a href={p.href} data-for={p.key}>{p.label}</a></li>)}
+        </ul>
+      </nav>
+      <ul class="icon-links">
+        <li><a href={site.linkedin} rel="me"><Doodle name="linkedin" /> LinkedIn</a></li>
+        <li><a href={site.github} rel="me"><Doodle name="github" /> GitHub</a></li>
+      </ul>
+    </div>
+
+    <HiddenDoodle name="ghost" class="egg-land" note="A friendly ghost." />
+  </div>
+</Base>

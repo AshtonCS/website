@@ -1,0 +1,26 @@
+---
+/**
+ * Click an image to see it full size. Uses the browser's built-in popover,
+ * so it works without any JavaScript.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  id: string;
+  image: ImageMetadata;
+  alt: string;
+  thumbWidth?: number;
+  class?: string;
+}
+const { id, image, alt, thumbWidth = 900, class: className } = Astro.props;
+---
+
+<button type="button" class="lightbox-trigger" popovertarget={id} aria-label={`View full size${alt ? `: ${alt}` : ''}`}>
+  <Image class={className} src={image} alt={alt} width={Math.min(thumbWidth, image.width)} />
+</button>
+<div id={id} popover class="lightbox lightbox--img">
+  <button type="button" class="lightbox-close" popovertarget={id} popovertargetaction="hide">Close ×</button>
+  <Image src={image} alt={alt} width={Math.min(2000, image.width)} loading="lazy" />
+  {alt && <p class="lightbox-caption">{alt}</p>}
+</div>

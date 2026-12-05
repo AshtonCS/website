@@ -1,0 +1,30 @@
+---
+import Divider from './Divider.astro';
+import site from '../data/site.json';
+import { pages, type PageKey } from '../lib/site';
+
+interface Props {
+  current: PageKey;
+}
+const { current } = Astro.props;
+---
+
+<header class="site-head wrap">
+  <div class="site-head__row">
+    <a class="site-name" href="/">{site.name}</a>
+    <nav aria-label="Main">
+      <ul>
+        {
+          pages.map((p) => (
+            <li>
+              <a href={p.href} data-for={p.key} aria-current={current === p.key ? 'page' : undefined}>
+                {p.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+  <Divider />
+</header>
