@@ -36,7 +36,7 @@ Set **Draft** on a post to keep it off the live site.
 5. **Turn on the guestbook.**
    - In Netlify, open **Forms** and click **Enable form detection**, then redeploy.
    - In Netlify, go to **User settings → Applications → Personal access tokens** and create a token.
-   - In the site settings, go to **Environment variables**, add `NETLIFY_API_TOKEN` with that token, and redeploy.
+   - Open your site (Netlify now calls it a "project") and go to **Project configuration → Environment variables → Add a variable**. Set the key to `NETLIFY_API_TOKEN` and the value to that token, keep all scopes selected, save, and redeploy.
    - To delete a note: **Forms → guestbook**, then delete the submission. Netlify filters spam automatically.
 
 ## Swapping placeholders for the real thing
